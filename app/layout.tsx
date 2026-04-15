@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { TanstackProvider } from "@/components/providers/TanstackProvider";
 import { SessionProvider } from "next-auth/react";
 import { auth } from "@/auth";
+import { Suspense } from "react";
 
 const inter = localFont({
   src: "../public/fonts/inter/Inter-VariableFont_opsz,wght.ttf",
@@ -16,19 +17,28 @@ export const metadata: Metadata = {
   description: "We sell cloths, women, men, discount, belihuloya",
 };
 
-export default async function RootLayout({
+// Session wrapper component to allow Suspense boundary
+async function SessionWrapper({ children }: { children: React.ReactNode }) {
+  const session = await auth();
+  return <SessionProvider session={session}>{children}</SessionProvider>;
+}
+
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth();
   return (
-    <SessionProvider session={session}>
     <html lang="en">
       <body className={inter.className}>
-        <TanstackProvider>{children}</TanstackProvider>
+        <SessionProvider session={null}>
+          <Suspense fallback={<TanstackProvider>{children}</TanstackProvider>}>
+            <SessionWrapper>
+              <TanstackProvider>{children}</TanstackProvider>
+            </SessionWrapper>
+          </Suspense>
+        </SessionProvider>
       </body>
     </html>
-    </SessionProvider>
   );
 }

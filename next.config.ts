@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  /**
+   * Enables Partial Prerendering (PPR) via cacheComponents.
+   * PPR allows static shell with dynamic streaming sections.
+   */
+  cacheComponents: true,
   async headers() {
     return [
       {
